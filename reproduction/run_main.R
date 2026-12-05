@@ -1,5 +1,5 @@
-## Tables 1, 2 (DGP 5.1), S1 + S6 (DGP 5.2), S2 + S7 (DGP 5.3), and the
-## Cox-lasso minimum model size of Section 5.4.
+## Tables 1, 2 (DGP 5.1), S1 + S4 (DGP 5.2), S2 + S5 (DGP 5.3), and the
+## Cox-lasso minimum model size of Section 5.2.
 ## Settings (1)-(2): AR(1) Gaussian design, rho = 0.5 / 0.8, n = 500,
 ## p in {80, 300, 1500}, censoring 15/25/40 %.
 ## N = 500 / 300 / 150 replications; Cox-lasso on the first 60 / 50 / 20.

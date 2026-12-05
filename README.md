@@ -2,8 +2,8 @@
 
 R code and reproduction scripts for
 
-> N. Asrir, T. Bouezmarni and A. Mkhadri, *Enhancing censored sliced inverse
-> regression through weighted leverage scores*.
+> N. Asrir, T. Bouezmarni and A. Mkhadri, *Weighted leverage score screening
+> for censored sliced inverse regression in high dimensions*.
 
 CSIR-WLS is a two-stage procedure for right-censored survival data with many
 predictors. A censored weighted leverage score (CWLS) ranks the predictors,
@@ -25,31 +25,30 @@ R/                         package code: cwls(), bic_cut(), csir(), csir_wls(),
 reproduction/
   lib/                     shared infrastructure, designs and data-generating
                            processes, wrappers of the estimators
-  run_main.R               Tables 1, 2, S1, S2, S6, S7 (and Section 5.4)
-  run_dgp4.R               Tables 3, 4
-  run_censoring.R          Table 5
-  run_split.R              Table 6
-  run_table7.R             Table 7
-  run_table8.R             Table 8
-  run_spiked.R             Tables S3, S4, S5, S11
-  run_setting5.R           Tables S8, S9, S10, S12
-  run_links.R              Table S13
-  run_symmetric.R          Table S14
-  run_ablation.R           Table S15
-  run_timing.R             Tables S16, S17
-  run_nonelliptical.R      Tables S18, S19
-  run_defect.R             Table S20
-  run_floor.R              Tables S21, S22
+  run_main.R               Tables 1, 2, S1, S2, S4, S5 (and Section 5.2)
+  run_dgp4.R               Tables 3, 4 (Section 5.4)
+  run_censoring.R          Section 5.5 (results not tabulated in the paper)
+  run_split.R              Table 5 (Section 5.6)
+  run_departures.R         Table 6 (Section 5.7.2)
+  run_sign.R               Table 7 (Section 5.7.3)
+  run_spiked.R             Tables S3, S7
+  run_setting5.R           Table S6
+  run_links.R              Table S8
+  run_ablation.R           Table S9
+  run_timing.R             Tables S10, S11
+  run_nonelliptical.R      Tables S12, S13
+  run_defect.R             Table S14
+  run_floor.R              Table S15
+  run_symmetric.R          additional analysis (not reported in the paper)
   make_tables.R            builds tables/<name>.tex and tables/<name>.csv
   run_all.R                runs every simulation, then make_tables.R and the applications
   applications/
-    app_dlbcl.R            Section 6.1: Table 9, Figures 1-2
-    app_pbc.R              Section 6.2: dimension test, Tables 10-11, Figure 3
-    app_null_optimism.R    Section 6.3: optimism of the in-sample C-index without signal
-    app_transbig.R         Section 6.3: Table 12, number of retained probes, stability
+    app_pbc.R              Section 6.1: dimension test, Tables 8-9
+    app_transbig.R         Section 6.2: Table 10, number of retained probes, stability
+    app_null_optimism.R    Section 6.2: optimism of the in-sample C-index without signal
+    app_dlbcl.R            Supplementary Section S8: Table S16
     run_applications.R     runs the four application scripts
 tables/                    tables of the real-data applications (CSV and LaTeX)
-figures/                   figures of the real-data applications (PDF and PNG)
 ```
 
 ## Running
@@ -82,8 +81,15 @@ Environment variables:
 | `CSIRWLS_REDO` | 0 | 1 = recompute cells already stored |
 
 Some drivers take an argument: `run_main.R dgp1` runs one data-generating
-process, `run_setting5.R S12` runs Table S12 only and `run_floor.R S22` runs
-Table S22 only.
+process, `run_setting5.R S6` runs Table S6 only and `run_floor.R S15` runs
+Table S15 only.
+
+**Additional outputs.** Some drivers also compute cells that are not reported
+in the paper (other data-generating processes for the spiked and Setting (5)
+designs, further Setting (5) configurations, a symmetric link, a sensitivity
+analysis of the floor). `make_tables.R` writes them to files whose name starts
+with `extra_`; the argument `extra` of `run_setting5.R` and `run_floor.R`
+runs them alone.
 
 **Resuming.** Each simulation cell is saved as soon as it finishes; an
 interrupted run restarts where it stopped. The work can be split across
@@ -100,7 +106,7 @@ Monte-Carlo results agree with the tables of the paper up to Monte-Carlo error.
 
 * n = 500; the active coefficients are drawn from U(0.5, 1.5) in every replication.
 * H = 5 slices for every SIR-type method; projection dimension r = 2 and
-  bandwidth rule (27) for the kernel weights.
+  bandwidth rule (24) for the kernel weights.
 * CWLS keeps the minimiser of G_c; CSIS, CRIS and cMV-SIS keep ⌊n / log n⌋
   predictors.
 * SIR, CSIR, CP-SIR and the Cox model are fitted only when p < n; the
@@ -118,7 +124,7 @@ Monte-Carlo results agree with the tables of the paper up to Monte-Carlo error.
   set `CSIRWLS_TRANSBIG_RDS` to an `.rds` file holding `list(X, y, delta)`.
 
 The application scripts write their tables to `tables/` and their figures to
-`figures/`; the outputs included in this repository were produced with these
+`figures/`; the tables included in this repository were produced with these
 scripts.
 
 ## Computing cost

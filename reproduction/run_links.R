@@ -1,4 +1,4 @@
-## Table S13: single-index links away from proportional hazards (saturating,
+## Table S8: single-index links away from proportional hazards (saturating,
 ## threshold, heteroscedastic), Setting (1), n = 500, 25 % censoring.
 ## Reported: squared proximity criterion PC^2. N = 300 / 200; Cox-lasso 60 / 50.
 source(file.path("reproduction", "lib", "common.R"))

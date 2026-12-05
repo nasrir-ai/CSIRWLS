@@ -7,18 +7,18 @@
 ##   design (covariates)            spec_*()            Section 5 / Supplement
 ##   AR(1), rho = 0.5 / 0.8         spec_ar1(rho)       Settings (1)-(2)
 ##   spiked, Upsilon diagonal       spec_spiked(3|4)    Settings (3)-(4)
-##   block-exchangeable             spec_block(alpha)   Setting (5), Table S12
-##   skew-normal / skew-t (Azzalini) spec_skew(kind)    Sect. 5.8.2, S18-S21
-##   Gaussian with an Azzalini covariance  spec_ellctrl(base)   Table 7 (controls)
-##   independent skew components, AR(1)    spec_nonellctrl(base) Table 7 (controls)
-##   block design, two negative signs      spec_block(alpha, neg = 2)  Table 8
+##   block-exchangeable             spec_block(alpha)   Setting (5), Table S6
+##   skew-normal / skew-t (Azzalini) spec_skew(kind)    Sect. 5.7.2, S12-S13
+##   Gaussian with an Azzalini covariance  spec_ellctrl(base)   Table 6 (controls)
+##   independent skew components, AR(1)    spec_nonellctrl(base) Table 6 (controls)
+##   block design, two negative signs      spec_block(alpha, neg = 2)  Table 7
 ##
 ##   model (log survival time)                       model =
 ##   DGP 5.1  eta + N(0,1)              (lognormal AFT)   "dgp1"
 ##   DGP 5.2  -2.5 + eta + log(-log(1-U))  (Weibull AFT) "dgp2"
 ##   DGP 5.3  log(-log U) - eta         (PH, exponential) "dgp3"
 ##   DGP 5.4  3 z1/(0.5+(z2+1.5)^2)+0.5 e (d = 2)       "dgp4"   (*)
-##   Table S13 links on the standardised index z:
+##   Table S8 links on the standardised index z:
 ##            3 tanh(z) + 0.5 e                           "saturating"
 ##            2.5 1(z > 0) + 0.5 e                        "threshold"
 ##            z + 0.5 exp(z/2) e                          "heteroscedastic"
@@ -44,7 +44,7 @@ DGP4_SIGMA <- as.numeric(Sys.getenv("CSIRWLS_DGP4_SIGMA", "0.5"))
 
 spec_ar1    <- function(rho) list(type = "ar1", rho = rho, label = sprintf("AR1(%.1f)", rho))
 ## neg = number of active coefficients whose sign is flipped, at positions
-## redrawn in every replication (Table 8); neg = 0 is the design of Setting (5)
+## redrawn in every replication (Table 7); neg = 0 is the design of Setting (5)
 spec_block  <- function(alpha, neg = 0L) list(type = "block", alpha = alpha, neg = as.integer(neg),
                                     label = sprintf("block(%s)%s", paste(alpha, collapse = ","),
                                                     if (neg > 0) sprintf("-neg%d", neg) else ""))
@@ -55,7 +55,7 @@ spec_skew   <- function(kind = c("skewnormal", "skewt"), rho = 0.5, delta = 0.8,
   list(type = kind, rho = rho, delta = delta, nu = nu, label = kind)
 }
 
-## Table 7 controls built on an Azzalini design 'base' (spec_skew):
+## Table 6 controls built on an Azzalini design 'base' (spec_skew):
 ##  * elliptical control: Gaussian with exactly the covariance of 'base'
 ##    (condition C.1 holds, same unbounded leading eigenvalue);
 ##  * non-elliptical control: x = Sigma_rho^{1/2} w, w with INDEPENDENT
@@ -178,7 +178,7 @@ index_sd <- function(spec, n, p, b) {
 draw_coef <- function(p, spec, model) {
   if (model == "dgp4") return(cbind(draw_beta(p, 1:5), draw_beta(p, 6:10)))
   b <- draw_beta(p, active_set(spec, model))
-  if (!is.null(spec$neg) && spec$neg > 0L) {          # Table 8: sign cancellation
+  if (!is.null(spec$neg) && spec$neg > 0L) {          # Table 7: sign cancellation
     act <- active_set(spec, model)
     flip <- act[sample.int(length(act), spec$neg)]
     b[flip] <- -b[flip]
@@ -187,7 +187,7 @@ draw_coef <- function(p, spec, model) {
 }
 
 ## Square root of the block covariance and the two population ranking margins of
-## Table 8:  m_half = min_S |(Sigma^{1/2} beta)_j| / max_{S^c} |(Sigma^{1/2} beta)_j|,
+## Table 7:  m_half = min_S |(Sigma^{1/2} beta)_j| / max_{S^c} |(Sigma^{1/2} beta)_j|,
 ## m_one  = same with Sigma beta (the target of the marginal statistics).
 ## Sigma^{1/2} is the symmetric root, computed once per (p, alpha).
 .half_cache <- new.env()
@@ -277,10 +277,10 @@ warm_design <- function(spec, p) {
   invisible(NULL)
 }
 
-## ----------------------------------------------------------- Table 7 layout
-## rows of Table 7: label, role, condition C.1, driver and key prefix of the
+## ----------------------------------------------------------- Table 6 layout
+## rows of Table 6: label, role, condition C.1, driver and key prefix of the
 ## stored cells (the reference and the Azzalini designs are the cells of Tables
-## 1-2 and S18-S19, shared with run_main.R and run_nonelliptical.R)
+## 1-2 and S12-S13, shared with run_main.R and run_nonelliptical.R)
 table7_rows <- function() {
   sn <- spec_skew("skewnormal"); st <- spec_skew("skewt")
   list(

@@ -1,5 +1,5 @@
 ## =============================================================================
-## Section 6.3 -- optimism of the in-sample C-index after screening, on data of
+## Section 6.2 -- optimism of the in-sample C-index after screening, on data of
 ## the TRANSBIG shape without any signal: n = 198, p = 2000 independent N(0,1)
 ## covariates, survival time independent of x, 69 % censoring, 40 replications.
 ## Both pipelines (CSIS -> Cox keeping floor(n / log n) = 37 covariates, and

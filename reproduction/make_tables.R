@@ -70,7 +70,7 @@ by_cells <- function(d, by, row_fun) {
 rho_of <- function(lbl) sub("AR1\\((.*)\\)", "\\1", lbl)
 skip <- function(what) message("skip ", what, ": no results yet")
 
-## ---------------------------------------------------- screening tables (1, S1-S5)
+## ---------------------------------------------------- screening tables (1, S1-S3)
 screen_row <- function(s) list(
   TPR = f_ms(s$cwls_tpr, 2), FPR = f_ms(s$cwls_fpr, 3), FDR = f_ms(s$cwls_fdr, 2),
   `|S|` = f_ms(s$cwls_size, 1), MMS = f_mms(s$mms_CWLS),
@@ -87,8 +87,8 @@ main <- load_driver("main")
 if (!is.null(main)) {
   main$Setting <- ifelse(rho_of(main$design) == "0.5", "(1): rho=0.5", "(2): rho=0.8")
   main$pp <- sprintf("%04d", main$p); main$CR <- pct(main$target)
-  for (tb in list(c("dgp1", "table1", "table2", "DGP 5.1"), c("dgp2", "tableS1", "tableS6", "DGP 5.2"),
-                  c("dgp3", "tableS2", "tableS7", "DGP 5.3"))) {
+  for (tb in list(c("dgp1", "table1", "table2", "DGP 5.1"), c("dgp2", "tableS1", "tableS4", "DGP 5.2"),
+                  c("dgp3", "tableS2", "tableS5", "DGP 5.3"))) {
     d <- main[main$model == tb[1], ]
     if (!nrow(d)) next
     t1 <- by_cells(d, c("Setting", "pp", "CR"), screen_row); t1$pp <- as.integer(t1$pp)
@@ -96,7 +96,7 @@ if (!is.null(main)) {
     t2 <- by_cells(d, c("Setting", "pp", "CR"), edr_row); t2$pp <- as.integer(t2$pp)
     write_table(t2, tb[3], sprintf("Proximity criterion under %s, Settings (1)-(2), n = 500 (Monte-Carlo s.e.). $\\dagger$: not applicable (p > n).", tb[4]), c("Setting", "pp"))
   }
-  ## Section 5.4: quantiles of the minimum model size, DGP 5.1, 25 %
+  ## Section 5.2: quantiles of the minimum model size, DGP 5.1, 25 %
   d <- main[main$model == "dgp1" & main$target == 0.25, ]
   if (nrow(d)) {
     qs <- function(v) { v <- v[is.finite(v)]; if (!length(v)) "--" else paste(q1(v, c(.05, .5, .95)), collapse = "/") }
@@ -104,16 +104,16 @@ if (!is.null(main)) {
       CWLS = qs(s$mms_CWLS), CSIS = qs(s$mms_CSIS), CRIS = qs(s$mms_CRIS),
       `cMV-SIS` = qs(s[["mms_cMV-SIS"]]), `Cox-lasso` = qs(col_or_na(s, "mms_lasso"))))
     t54$pp <- as.integer(t54$pp)
-    write_table(t54, "section5_4_mms", "Section 5.4: minimum model size, 5%/50%/95% quantiles, DGP 5.1, 25% censoring (Cox-lasso on its replications).", "Setting")
+    write_table(t54, "section5_2_mms", "Section 5.2: minimum model size, 5%/50%/95% quantiles, DGP 5.1, 25% censoring (Cox-lasso on its replications).", "Setting")
   }
-} else skip("Tables 1, 2, S1, S2, S6, S7")
+} else skip("Tables 1, 2, S1, S2, S4, S5")
 
-## ------------------------------------------------------------ spiked (S3-S5, S11)
+## ------------------------------------------------------------ spiked (S3, S7)
 sp <- load_driver("spiked")
 if (!is.null(sp)) {
   sp$Setting <- sub("spiked", "(", sp$design); sp$Setting <- paste0(sp$Setting, ")")
   sp$pp <- sprintf("%04d", sp$p); sp$CR <- pct(sp$target)
-  for (tb in list(c("dgp1", "tableS3", "DGP 5.1"), c("dgp2", "tableS4", "DGP 5.2"), c("dgp3", "tableS5", "DGP 5.3"))) {
+  for (tb in list(c("dgp1", "tableS3", "DGP 5.1"), c("dgp2", "extra_spiked_dgp2", "DGP 5.2"), c("dgp3", "extra_spiked_dgp3", "DGP 5.3"))) {
     d <- sp[sp$model == tb[1], ]
     if (!nrow(d)) next
     t <- by_cells(d, c("Setting", "pp", "CR"), screen_row); t$pp <- as.integer(t$pp)
@@ -131,17 +131,17 @@ if (!is.null(sp)) {
           `|A(c)|` = if (m == "CSIR-WLS") f_ms(s$cwls_size, 1) else "",
           check.names = FALSE, stringsAsFactors = FALSE)
     }
-    nm <- if (mdl == "dgp1") "tableS11" else paste0("tableS11_", mdl)
+    nm <- if (mdl == "dgp1") "tableS7" else paste0("extra_spiked_edr_", mdl)
     write_table(do.call(rbind, rows), nm, sprintf("EDR estimation under the spiked Settings (3)-(4), %s, 25%% censoring: PC and index correlation IC.", toupper(mdl)), c("Setting", "p"))
   }
-} else skip("Tables S3-S5, S11")
+} else skip("Tables S3, S7")
 
-## ----------------------------------------------------------- Setting (5) (S8-S10, S12)
+## ------------------------------------------------------------------ Setting (5) (S6)
 cfg_name <- c("block(0.5,0.2,0.4)" = "(A1)", "block(0.8,0.2,0.4)" = "(A2)", "block(0.8,0.2,0.6)" = "(A3)")
 s5 <- load_driver("setting5")
 if (!is.null(s5)) {
   s5$Config <- unname(cfg_name[s5$design]); s5$pp <- sprintf("%04d", s5$p); s5$CR <- pct(s5$target)
-  for (tb in list(c("dgp1", "tableS8", "DGP 5.1"), c("dgp2", "tableS9", "DGP 5.2"), c("dgp3", "tableS10", "DGP 5.3"))) {
+  for (tb in list(c("dgp1", "tableS6", "DGP 5.1"), c("dgp2", "extra_setting5_dgp2", "DGP 5.2"), c("dgp3", "extra_setting5_dgp3", "DGP 5.3"))) {
     d <- s5[s5$model == tb[1], ]
     if (!nrow(d)) next
     t <- by_cells(d, c("Config", "pp", "CR"), edr_row); t$pp <- as.integer(t$pp)
@@ -149,15 +149,15 @@ if (!is.null(s5)) {
     t <- by_cells(d, c("Config", "pp", "CR"), screen_row); t$pp <- as.integer(t$pp)
     write_table(t, paste0(tb[2], "_screening"), sprintf("Screening under %s, Setting (5) (not in the paper; code output).", tb[3]), c("Config", "pp"))
   }
-} else skip("Tables S8-S10")
+} else skip("Table S6")
 s12 <- load_driver("setting5_more")
 if (!is.null(s12)) {
   s12$alpha <- sub("block", "", s12$design); s12$pp <- sprintf("%04d", s12$p); s12$CR <- pct(s12$target)
   t <- by_cells(s12, c("alpha", "pp", "CR"), edr_row); t$pp <- as.integer(t$pp)
-  write_table(t, "tableS12", "Proximity criterion under Setting (5), four further configurations, DGP 5.1.", c("alpha", "pp"))
+  write_table(t, "extra_setting5_configs", "Proximity criterion under Setting (5), four further configurations, DGP 5.1 (not in the paper).", c("alpha", "pp"))
   t <- by_cells(s12, c("alpha", "pp", "CR"), screen_row); t$pp <- as.integer(t$pp)
-  write_table(t, "tableS12_screening", "Screening, further Setting (5) configurations (Remark S2.1).", c("alpha", "pp"))
-} else skip("Table S12")
+  write_table(t, "extra_setting5_configs_screening", "Screening, further Setting (5) configurations (not in the paper).", c("alpha", "pp"))
+} else skip("additional Setting (5) configurations")
 
 ## ------------------------------------------------------------- DGP 5.4 (Tables 3, 4)
 g4 <- load_driver("dgp4")
@@ -180,7 +180,7 @@ if (!is.null(g4) && nrow(g4)) {
   write_table(t4, "table4", "Minimum model size under DGP 5.4: median [95% quantile].", "rho")
 } else skip("Tables 3-4")
 
-## ------------------------------------------------------------- Table 5 (censoring)
+## -------------------------------------- Section 5.5 (censoring, not tabulated)
 ce <- load_driver("censoring")
 if (!is.null(ce)) {
   ce$Mechanism <- c(indep = "1 Independent", edr = "2 EDR-dependent", misspec = "3 Misspecified")[ce$mech]
@@ -190,10 +190,10 @@ if (!is.null(ce)) {
     `PC (CSIR-WLS)` = f_ms(s[["pc_CSIR-WLS"]]), `|A(c)|` = f_ms(s$cwls_size, 1),
     `censoring` = f_num(mean(s$cens_rate), 3)))
   t$pp <- as.integer(t$pp); t$Mechanism <- sub("^[0-9] ", "", t$Mechanism)
-  write_table(t, "table5", "Effect of the censoring mechanism, DGP 5.1, Setting (1), 25% censoring.", "pp")
-} else skip("Table 5")
+  write_table(t, "section5_5_censoring", "Section 5.5: effect of the censoring mechanism, DGP 5.1, Setting (1), 25% censoring.", "pp")
+} else skip("Section 5.5")
 
-## ---------------------------------------------------------------- Table 6 (split)
+## ---------------------------------------------------------------- Table 5 (split)
 spl <- load_driver("split")
 if (!is.null(spl)) {
   spl$pp <- sprintf("%04d", spl$p)
@@ -202,10 +202,10 @@ if (!is.null(spl)) {
     `Cross-fitted` = f_ms(s$pc_cross), `|A(c)| full` = f_num(mean(s$cwls_size), 1),
     `|A(c)| split` = f_num(mean(s$size_split), 1), `Coverage (split)` = f_num(mean(s$cover_split), 3)))
   t$pp <- as.integer(t$pp)
-  write_table(t, "table6", "Full-sample, split-sample and cross-fitted CSIR-WLS, DGP 5.1, Setting (1), 25% censoring.")
-} else skip("Table 6")
+  write_table(t, "table5", "Full-sample, split-sample and cross-fitted CSIR-WLS, DGP 5.1, Setting (1), 25% censoring.")
+} else skip("Table 5")
 
-## ---------------------------------------------------------------- Table S13 (links)
+## ----------------------------------------------------------------- Table S8 (links)
 lk <- load_driver("links")
 if (!is.null(lk)) {
   lk$Link <- c(saturating = "1 Saturating", threshold = "2 Threshold", heteroscedastic = "3 Heteroscedastic")[lk$model]
@@ -214,10 +214,10 @@ if (!is.null(lk)) {
   t <- by_cells(lk, c("Link", "pp"), function(s) list(CSIR = sq(s, "CSIR"), `CP-SIR` = sq(s, "CP-SIR"),
     Cox = sq(s, "Cox"), `Cox-lasso` = sq(s, "Cox-lasso"), `CSIR-WLS` = sq(s, "CSIR-WLS")))
   t$pp <- as.integer(t$pp); t$Link <- sub("^[0-9] ", "", t$Link)
-  write_table(t, "tableS13", "Single-index links away from proportional hazards, Setting (1), 25% censoring: squared proximity criterion.", "Link")
-} else skip("Table S13")
+  write_table(t, "tableS8", "Single-index links away from proportional hazards, Setting (1), 25% censoring: squared proximity criterion.", "Link")
+} else skip("Table S8")
 
-## ----------------------------------------------------------- Table S14 (symmetric)
+## ------------------------------------------ symmetric link (not in the paper)
 sy <- load_driver("symmetric")
 if (!is.null(sy)) {
   s <- sy
@@ -225,11 +225,11 @@ if (!is.null(sy)) {
                   MMS = c(f_mms(s$mms_CWLS), f_mms(col_or_na(s, "mms_CSIS")), "--", "--", f_mms(col_or_na(s, "mms_lasso"))),
                   PC = c(f_ms(s[["pc_CSIR-WLS"]]), "--", f_ms(col_or_na(s, "pc_CSIR")), f_ms(col_or_na(s, "pc_Cox")),
                          f_ms(col_or_na(s, "pc_Cox-lasso"))), check.names = FALSE)
-  write_table(t, "tableS14", sprintf("Symmetric link, Setting (1), p = 80, 25%% censoring (achieved %s). MMS: median [95%% quantile]; PC: mean (s.e.). Retained by G_c: %s.",
+  write_table(t, "extra_symmetric", sprintf("Symmetric link, Setting (1), p = 80, 25%% censoring (achieved %s). MMS: median [95%% quantile]; PC: mean (s.e.). Retained by G_c: %s.",
                                      pct(mean(s$cens_rate)), f_ms(s$cwls_size, 1)))
-} else skip("Table S14")
+} else skip("symmetric link")
 
-## ------------------------------------------------------------ Table S15 (ablation)
+## ------------------------------------------------------------- Table S9 (ablation)
 ab <- load_driver("ablation")
 if (!is.null(ab)) {
   ab$pp <- sprintf("%04d", ab$p); ab$tg <- sprintf("%.2f", ab$target)
@@ -237,26 +237,26 @@ if (!is.null(ab)) {
   t <- by_cells(ab, c("pp", "tg"), function(s) list(`C.R.` = pct(mean(s$cens_rate)),
     Proposed = mm(s$mms_CWLS), Naive = mm(s$mms_naive), `Complete-case` = mm(s$mms_cc)))
   t$pp <- as.integer(t$pp); t$tg <- NULL
-  write_table(t, "tableS14", "Ablation of the censoring correction: minimum model size, median (95th percentile). DGP 5.1, Setting (1).", "pp")
-} else skip("Table S15")
+  write_table(t, "tableS9", "Ablation of the censoring correction: minimum model size, median (95th percentile). DGP 5.1, Setting (1).", "pp")
+} else skip("Table S9")
 
-## -------------------------------------------------------- Tables S16, S17 (timing)
+## -------------------------------------------------------- Tables S10, S11 (timing)
 tmg <- load_driver("timing")
 if (!is.null(tmg)) {
   tmg$pp <- sprintf("%04d", tmg$p); tmg$CR <- pct(tmg$target)
   av <- function(v) { v <- v[is.finite(v)]; if (!length(v)) "$\\dagger$" else f_num(mean(v), 2) }
   t <- by_cells(tmg, c("pp", "CR"), function(s) list(CWLS = av(s$t_CWLS), CSIS = av(s$t_CSIS)))
   t$pp <- as.integer(t$pp)
-  write_table(t, "tableS15", "Average computational time (seconds) for variable screening, DGP 5.3, Setting (1).", "pp")
+  write_table(t, "tableS10", "Average computational time (seconds) for variable screening, DGP 5.3, Setting (1).", "pp")
   t <- by_cells(tmg, c("pp", "CR"), function(s) list(SIR = av(s$t_SIR), CSIR = av(col_or_na(s, "t_CSIR")),
     COX = av(col_or_na(s, "t_Cox")), `CSIR-WLS` = av(s$t_CSIRWLS)))
   t$pp <- as.integer(t$pp)
-  write_table(t, "tableS16", "Average computational time (seconds) for EDR estimation, DGP 5.3, Setting (1).", "pp")
-} else skip("Tables S16-S17")
+  write_table(t, "tableS11", "Average computational time (seconds) for EDR estimation, DGP 5.3, Setting (1).", "pp")
+} else skip("Tables S10-S11")
 
-## ------------------------------------------------------------ Table 7 (Section 5.8.2)
+## ------------------------------------------------------------ Table 6 (Section 5.7.2)
 ## separation of the departures from the theory: shared cells of Tables 1-2 and
-## S18-S19 (reference, Azzalini designs) + the two controls of run_table7.R
+## S12-S13 (reference, Azzalini designs) + the two controls of run_departures.R
 t7 <- list(); for (drv in c("main", "nonelliptical", "table7")) t7[[drv]] <- load_driver(drv)
 if (!is.null(t7$table7)) {
   f_mms2 <- function(v) { v <- v[is.finite(v)]; sprintf("%d/%d", q1(v, .5), q1(v, .95)) }
@@ -273,11 +273,11 @@ if (!is.null(t7$table7)) {
       `PC CSIR-WLS` = f_ms(d[["pc_CSIR-WLS"]]), `PC Cox-lasso` = f_ms(d[["pc_Cox-lasso"]]),
       `N` = nrow(d), check.names = FALSE, stringsAsFactors = FALSE)
   }
-  write_table(do.call(rbind, rows), "table7",
+  write_table(do.call(rbind, rows), "table6",
     "Separating the departures from the theory in the non-elliptical designs. DGP 5.1, n = 500, 25% censoring. |A| = predictors retained by G_c, MMS = minimum model size (median/95% quantile), PC = proximity criterion (Monte-Carlo s.e.). The TPR of CWLS is not shown.", "p")
-} else skip("Table 7")
+} else skip("Table 6")
 
-## ------------------------------------------------------------ Table 8 (Section 5.8.3)
+## ------------------------------------------------------------ Table 7 (Section 5.7.3)
 sg <- load_driver("signs")
 if (!is.null(sg)) {
   cfg_of <- c("0.5,0.2,0.4" = "(A1)", "0.8,0.2,0.4" = "(A2)", "0.8,0.2,0.6" = "(A3)", "0.2,0.2,0.2" = "(A4)")
@@ -294,11 +294,11 @@ if (!is.null(sg)) {
     `cMV-SIS MMS` = f_mms(s[["mms_cMV-SIS"]]), `cMV-SIS TPR` = f_ms(s[["tpr_cMV-SIS"]], 2),
     N = nrow(s)))
   t$pp <- as.integer(t$pp)
-  write_table(t, "table8",
+  write_table(t, "table7",
     "Sign cancellation. Setting (5), DGP 5.1, n = 500, 25% censoring, |S| = 5. Magnitudes U(0.5, 1.5); all positive or two negative signs at random positions. m_1/2 and m_1: population ranking margins for (Sigma^{1/2} beta) and (Sigma beta), median / minimum over the replications; MMS: median [95% quantile]; TPR (Monte-Carlo s.e.) at the stopping rules of Table 1.", c("pp", "Config"))
-} else skip("Table 8")
+} else skip("Table 7")
 
-## ------------------------------------------------- Tables S18, S19 (non-elliptical)
+## ------------------------------------------------- Tables S12, S13 (non-elliptical)
 ne <- load_driver("nonelliptical")
 if (!is.null(ne)) {
   g <- if (!is.null(main)) main[main$model == "dgp1" & main$design == "AR1(0.5)", ] else NULL
@@ -314,13 +314,13 @@ if (!is.null(ne)) {
     `CSIS FPR` = f_ms((keep - s$tpr_CSIS * 5) / (s$p - 5), 3), `CSIS |S|` = f_ms(rep(keep, nrow(s)), 1),
     `CSIS MMS` = f_mms(s$mms_CSIS)))
   t$pp <- as.integer(t$pp); t$Distribution <- sub("^[0-9] ", "", t$Distribution)
-  write_table(t, "tableS17", "Variable screening under non-elliptical designs, DGP 5.1, rho = 0.5, 25% censoring. Gaussian rows: Table 1.", "Distribution")
+  write_table(t, "tableS12", "Variable screening under non-elliptical designs, DGP 5.1, rho = 0.5, 25% censoring. Gaussian rows: Table 1.", "Distribution")
   t <- by_cells(all, c("Distribution", "pp", "CR"), edr_row)
   t$pp <- as.integer(t$pp); t$Distribution <- sub("^[0-9] ", "", t$Distribution)
-  write_table(t, "tableS18", "Proximity criterion under non-elliptical designs, DGP 5.1, rho = 0.5. Gaussian rows: Table 2.", c("Distribution", "pp"))
-} else skip("Tables S18-S19")
+  write_table(t, "tableS13", "Proximity criterion under non-elliptical designs, DGP 5.1, rho = 0.5. Gaussian rows: Table 2.", c("Distribution", "pp"))
+} else skip("Tables S12-S13")
 
-## ------------------------------------------------------------ Table S20 (defect)
+## ------------------------------------------------------------ Table S14 (defect)
 dfile <- file.path(CFG$results, "defect", "defect.rds")
 if (file.exists(dfile)) {
   d <- readRDS(dfile)$reps
@@ -328,11 +328,11 @@ if (file.exists(dfile)) {
                   `|c|` = sprintf("%.4f", d$c_abs), `sd(nu)` = sprintf("%.4f", d$sd_nu),
                   `Delta_lin` = sprintf("%.4f", d$Delta_lin), Delta = sprintf("%.4f", d$Delta),
                   `lambda_max` = sprintf("%.1f", d$lambda_max), check.names = FALSE, stringsAsFactors = FALSE)
-  write_table(t, "tableS19", sprintf("Population linearity defect, DGP 5.1, AR(1) rho = 0.5, H = 5 (beta = %s, whitening %s).", d$beta[1], d$whiten[1]), "design")
-} else skip("Table S20")
+  write_table(t, "tableS14", sprintf("Population linearity defect, DGP 5.1, AR(1) rho = 0.5, H = 5 (beta = %s, whitening %s).", d$beta[1], d$whiten[1]), "design")
+} else skip("Table S14")
 
-## -------------------------------------------------------- Tables S21, S22 (floor)
-f20 <- load_driver("floor_S21")
+## ------------------------------------------------------------- Table S15 (floor)
+f20 <- load_driver("floor_extra")
 if (!is.null(f20)) {
   f20$Design <- c("AR1(0.5)" = "1 Gaussian", skewnormal = "2 skew-normal", skewt = "3 skew-t5")[f20$design]
   f20$pp <- sprintf("%04d", f20$p)
@@ -346,9 +346,9 @@ if (!is.null(f20)) {
         MMS = sprintf("%d/%d", q1(s[[paste0("mms_", m)]], .5), q1(s[[paste0("mms_", m)]], .95)),
         `PC CSIR-WLS` = f_ms(s[[paste0("pc_", m)]], 4), check.names = FALSE, stringsAsFactors = FALSE)
   }
-  write_table(do.call(rbind, rows), "tableS20", "Sensitivity to the floor of (C.9)(c), DGP 5.1, 25% censoring.", c("design", "p"))
-} else skip("Table S21")
-f21 <- load_driver("floor_S22")
+  write_table(do.call(rbind, rows), "extra_floor_sensitivity", "Sensitivity to the floor of (C.9)(c), DGP 5.1, 25% censoring (not in the paper).", c("design", "p"))
+} else skip("floor sensitivity")
+f21 <- load_driver("floor_main")
 if (!is.null(f21)) {
   f21$DGP <- sub("dgp", "", f21$model); f21$rho <- rho_of(f21$design)
   f21$pp <- sprintf("%04d", f21$p); f21$CR <- pct(f21$target)
@@ -358,13 +358,13 @@ if (!is.null(f21)) {
     `PC none` = f_ms(s$pc_m0), `PC b_n` = f_ms(s$pc_m1)))
   t$pp <- as.integer(t$pp)
   t <- t[c("DGP", "rho", "pp", "CR", setdiff(names(t), c("DGP", "rho", "pp", "CR")))]
-  write_table(t, "tableS21", "Main cells re-run with the floor of (C.9)(c) (same seeds as Tables 1, 2, S1-S10).")
-} else skip("Table S22")
+  write_table(t, "tableS15", "Main cells re-run with the floor of (C.9)(c) (same seeds as Tables 1, 2, S1, S2, S4, S5).")
+} else skip("Table S15")
 
 ## ----------------------------------------------------- achieved censoring rates
 cr <- list()
 for (drv in c("main", "spiked", "setting5", "setting5_more", "dgp4", "censoring", "split",
-              "links", "symmetric", "ablation", "nonelliptical", "floor_S21", "timing")) {
+              "links", "symmetric", "ablation", "nonelliptical", "floor_extra", "timing")) {
   d <- load_driver(drv); if (is.null(d)) next
   d$cell <- paste(d$model, d$design, d$mech, d$p, d$target)
   a <- stats::aggregate(cens_rate ~ cell, data = d, FUN = mean)

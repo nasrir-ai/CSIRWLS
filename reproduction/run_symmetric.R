@@ -1,4 +1,4 @@
-## Table S14: symmetric link log y0 = (beta'x)^2 + 0.5 e (Remark 5.1),
+## Not reported in the paper: symmetric link log y0 = (beta'x)^2 + 0.5 e,
 ## Setting (1), n = 500, p = 80, 25 % censoring. N = 300; Cox-lasso 60.
 ## Reported: minimum model size of CWLS, CSIS and the Cox-lasso, and the
 ## proximity criterion of CSIR, Cox, Cox-lasso and CSIR-WLS.

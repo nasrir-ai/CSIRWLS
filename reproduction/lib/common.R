@@ -9,8 +9,8 @@
 ##      CSIRWLS_REDO    1 = recompute cells whose results already exist
 ##  * deterministic seeds: replication r of a cell always uses the same seed,
 ##    whatever the number of cores, the order in which cells are run or the
-##    driver that runs them (this is what makes Table S22 a paired comparison
-##    with Tables 1, 2, S1-S10)
+##    driver that runs them (this is what makes Table S15 a paired comparison
+##    with Tables 1, 2, S1, S2, S4, S5)
 ##  * run_cell(): runs the replications of one cell in parallel and stores them
 ##    in results/<driver>/<key>.rds, so an interrupted run resumes where it
 ##    stopped.

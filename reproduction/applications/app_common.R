@@ -57,12 +57,12 @@ plot_km_groups <- function(eta, y, delta, main) {
 }
 
 ## -----------------------------------------------------------------------------
-## Figures 1-2 of Section 6.1. Base R only.
-##  * Figure 1: the risk indices are STANDARDISED (mean 0, variance 1) and
+## Figures of the DLBCL example (not included in the paper). Base R only.
+##  * first figure: the risk indices are STANDARDISED (mean 0, variance 1) and
 ##    oriented so that a larger value means a higher risk (fit_risk_index), so
 ##    the three panels share one scale and can be compared; one colour per
 ##    method; the number of covariates is in the panel title.
-##  * Figure 2: Kaplan-Meier curves of the tertile groups of the index, with the
+##  * second figure: Kaplan-Meier curves of the tertile groups of the index, with the
 ##    log-rank statistic and the number of covariates in the panel title.
 ## The time unit of ipred::DLBCL is the month.
 ## -----------------------------------------------------------------------------

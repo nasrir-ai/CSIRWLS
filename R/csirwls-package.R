@@ -1,8 +1,8 @@
 #' csirwls: Censored Sliced Inverse Regression with Weighted Leverage Screening
 #'
 #' Implementation of the procedure of Asrir, Bouezmarni and Mkhadri,
-#' "Enhancing censored sliced inverse regression through weighted leverage
-#' scores", for right-censored survival data with many predictors. A censored
+#' "Weighted leverage score screening for censored sliced inverse regression in
+#' high dimensions", for right-censored survival data with many predictors. A censored
 #' weighted leverage score (\code{\link{cwls}}) ranks the predictors, the
 #' stopping rule \eqn{G_c} (\code{\link{bic_cut}}) chooses how many to keep, and
 #' censored sliced inverse regression (\code{\link{csir}}) estimates the

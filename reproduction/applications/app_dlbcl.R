@@ -1,16 +1,17 @@
 ## =============================================================================
-## Section 6.1 -- DLBCL: Table 9, Figures 1 and 2, the CWLS selected set
+## Supplementary Section S8 -- DLBCL: Table S16, two figures (not included in
+## the paper), the CWLS selected set
 ##
 ## Data: ipred::DLBCL (40 patients; 38 complete cases after removing the two
 ## missing IPI values; 18 censored). Covariates: IPI and MGEc.1-MGEc.10
 ## (p = 11). delta = cens (1 = death).
 ## Fits: Cox (all 11 covariates), CSIR (all 11), CSIR-WLS (CWLS + G_c, then
 ## CSIR), each through fit_risk_index(), so that a larger index means a higher
-## risk. Table 9 gives the in-sample and the cross-validated C-index and IBS
+## risk. Table S16 gives the in-sample and the cross-validated C-index and IBS
 ## (10 folds, 20 repetitions, screening repeated inside each training fold):
-## tables/table9_dlbcl.csv and .tex. Figure 1 plots the standardised
-## indices on a common scale; Figure 2 the Kaplan-Meier curves of the tertile
-## groups. The bandwidth of the kernel weights follows rule (27) of the paper.
+## tables/tableS16_dlbcl.csv and .tex. The first figure plots the standardised
+## indices on a common scale, the second the Kaplan-Meier curves of the tertile
+## groups. The bandwidth of the kernel weights follows rule (24) of the paper.
 ##
 ## Covariates are used on their original scale by default; CSIRWLS_DLBCL_STD=1
 ## standardises them. Both choices give the same CWLS ranking.
@@ -46,7 +47,7 @@ tab9 <- do.call(rbind, lapply(names(B), function(m) {
 }))
 print(tab9)
 
-## log-rank statistics of the three risk groups (Figure 2)
+## log-rank statistics of the three risk groups (second figure)
 lr <- do.call(rbind, lapply(names(B), function(m) {
   t <- logrank_test(y, delta, risk_groups(as.vector(X %*% B[[m]])))
   data.frame(Method = m, chi2 = round(t$statistic, 1), df = t$df, p.value = signif(t$p.value, 2))
@@ -56,35 +57,35 @@ write_csv(data.frame(variable = vars, omega = om, rank = rank(-om),
                      retained = seq_along(vars) %in% A,
                      beta_cox = B$COX, beta_csir = B$CSIR, beta_csirwls = B$`CSIR-WLS`), "dlbcl_coefficients")
 
-## Figure 1: standardised risk indices on a common scale, in colour
+## First figure: standardised risk indices on a common scale, in colour
 B_fig <- setNames(B, c("Cox", "CSIR", "CSIR-WLS"))
-grDevices::pdf(file.path(FIG, "figure1_dlbcl_projections.pdf"), width = 10, height = 3.8)
+grDevices::pdf(file.path(FIG, "dlbcl_projections.pdf"), width = 10, height = 3.8)
 plot_index_panels(B_fig, X, y, delta); grDevices::dev.off()
-grDevices::png(file.path(FIG, "figure1_dlbcl_projections.png"), width = 2000, height = 760, res = 200)
+grDevices::png(file.path(FIG, "dlbcl_projections.png"), width = 2000, height = 760, res = 200)
 plot_index_panels(B_fig, X, y, delta); grDevices::dev.off()
-## Figure 2: Kaplan-Meier curves of the tertile groups, log-rank in the titles
-grDevices::pdf(file.path(FIG, "figure2_dlbcl_km.pdf"), width = 11, height = 3.9)
+## Second figure: Kaplan-Meier curves of the tertile groups, log-rank in the titles
+grDevices::pdf(file.path(FIG, "dlbcl_km.pdf"), width = 11, height = 3.9)
 plot_km_panels(B_fig, X, y, delta); grDevices::dev.off()
-grDevices::png(file.path(FIG, "figure2_dlbcl_km.png"), width = 2200, height = 780, res = 200)
+grDevices::png(file.path(FIG, "dlbcl_km.png"), width = 2200, height = 780, res = 200)
 plot_km_panels(B_fig, X, y, delta); grDevices::dev.off()
 
 ## cross-validation (10 folds, 20 repetitions, screening repeated inside each
-## training fold): reported in Table 9
+## training fold): reported in Table S16
 cv <- cv_survival(X, y, delta, methods = c("Cox", "CSIR", "CSIR-WLS"), K = 10L,
                   reps = n_rep(20), n_keep = n_keep)
 print(cv); write_csv(cv, "dlbcl_cv")
 
-## Table 9: in sample and cross-validated C-index and IBS
+## Table S16: in sample and cross-validated C-index and IBS
 f3 <- function(x) sprintf("%.3f", x)
 t9 <- data.frame(Method = c("Cox", "CSIR", "CSIR-WLS"), Covariates = tab9$covariates,
                  C_in = f3(tab9$`C-index`), IBS_in = f3(tab9$IBS),
                  C_cv = sprintf("%.3f (%.3f)", cv$c_index, cv$c_se),
                  IBS_cv = sprintf("%.3f (%.3f)", cv$ibs, cv$ibs_se))
-write_csv(t9, "table9_dlbcl")
+write_csv(t9, "tableS16_dlbcl")
 tex <- c("\\begin{tabular}{lccccc}", "\\toprule",
          " & & \\multicolumn{2}{c}{In sample} & \\multicolumn{2}{c}{Cross-validated} \\\\",
          "Method & Covariates & C-index & IBS & C-index & IBS \\\\", "\\midrule",
          apply(t9, 1, function(r) paste0(paste(r, collapse = " & "), " \\\\")),
          "\\bottomrule", "\\end{tabular}")
-writeLines(tex, file.path(TAB, "table9_dlbcl.tex"))
+writeLines(tex, file.path(TAB, "tableS16_dlbcl.tex"))
 print(t9)

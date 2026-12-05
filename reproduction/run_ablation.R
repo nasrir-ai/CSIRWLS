@@ -1,4 +1,4 @@
-## Table S15: ablation of the censoring correction. Minimum model size of the
+## Table S9 (Section S4): ablation of the censoring correction. Minimum model size of the
 ## proposed CWLS score, of the naive score (slices the observed time, omits
 ## exp(-Lambda)) and of the complete-case score (uncensored observations only).
 ## DGP 5.1, Setting (1), n = 500, N = 300, target censoring 25 / 40 / 60 %

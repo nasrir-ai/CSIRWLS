@@ -31,7 +31,7 @@ sel_rates <- function(sel, active, p) screening_rates(sel, active, p)
 top_k <- function(scores, keep) order(scores, decreasing = TRUE)[seq_len(keep)]
 
 ## minimum model size of a ranking given by |b|, ties (the zero coefficients of
-## a lasso fit) broken at random -- Section 5.4
+## a lasso fit) broken at random -- Section 5.2
 mms_random_ties <- function(b, active) {
   rk <- order(-abs(b), stats::runif(length(b)))
   max(match(active, rk))
@@ -98,7 +98,7 @@ edr_block <- function(dat, methods, A, K = 1L, Sigma_diag = NULL, lasso = TRUE,
   out
 }
 
-## -------------------------------------------------------- ablation (Table S15)
+## -------------------------------------------------------- ablation (Table S9)
 ## weighted leverage score of Zhong et al. (2023) on the observed time: the
 ## "naive" score that slices y and omits the factor exp(-Lambda)
 wls_observed <- function(X, y, H = H_SLICES) {
@@ -118,7 +118,7 @@ wls_observed <- function(X, y, H = H_SLICES) {
 wls_complete_case <- function(X, y, delta, H = H_SLICES)
   wls_observed(X[delta == 1L, , drop = FALSE], y[delta == 1L], H)
 
-## ------------------------------------------------- split / cross-fit (Table 6)
+## ------------------------------------------------- split / cross-fit (Table 5)
 ## D1 = first floor(n/2) observations, D2 = the others (Section 4.5)
 split_crossfit <- function(dat) {
   X <- dat$X; y <- dat$y; d <- dat$delta

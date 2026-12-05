@@ -1,21 +1,22 @@
 ## =============================================================================
-## Section 6.2 -- PBC: dimension test, Table 10, Table 11, Figure 3
+## Section 6.1 -- PBC: dimension test, Table 8, Table 9, and a figure of the
+## two estimated directions (not included in the paper)
 ##
 ## Data: survival::pbc, complete cases (n = 276, 111 deaths); death = event,
 ## transplant and alive = censored. Six covariates (age, edema, bili, albumin,
 ## platelet, protime), standardised to zero mean and unit variance.
 ##  * sequential chi-squared test of Li (1991) on the double-slicing CSIR
 ##    eigenvalues, alpha = 0.01 (csir_dim_test)            -> K_hat
-##  * Table 10: CSIR and CSIR-WLS with d = K_hat (= 2), B = 500 bootstrap
+##  * Table 8: CSIR and CSIR-WLS with d = K_hat (= 2), B = 500 bootstrap
 ##    resamples. Each bootstrap direction is sign-aligned with the full-sample
 ##    direction. Reported: full-sample estimate, bootstrap SD, percentile 95 %
 ##    interval (the bootstrap mean is in the CSV too).
 ##    Sign convention of the full-sample directions: a larger projection means
 ##    a longer survival (which gives a negative bilirubin loading on Dir 1,
 ##    as in the paper).
-##  * Table 11: in-sample and 10-fold CV C-index and IBS, 25 random partitions,
+##  * Table 9: in-sample and 10-fold CV C-index and IBS, 25 random partitions,
 ##    screening repeated inside every training fold (cv_survival).
-##  * Figure 3: the two estimated directions versus time.
+##  * Figure (not in the paper): the two estimated directions versus time.
 ## =============================================================================
 source(file.path("reproduction", "applications", "app_common.R"))
 B_BOOT <- n_rep(500); R_CV <- n_rep(25)
@@ -74,19 +75,19 @@ for (m in names(full)) {
 ## bootstrap distributions differ only through the resamples in which G_c
 ## drops a covariate.
 cat("covariates retained by G_c on the full sample:", length(csir_wls(X, y, delta, d = K)$A), "\n")
-write_csv(tab10, "table10_pbc_bootstrap")
+write_csv(tab10, "table8_pbc_bootstrap")
 
-## Table 11
+## Table 9
 cv <- cv_survival(X, y, delta, methods = c("Cox", "Cox-lasso", "CSIR", "CSIR-WLS"),
                   K = 10L, reps = R_CV, insample = TRUE)
 tab11 <- data.frame(Method = c(Cox = "COX", `Cox-lasso` = "Cox-lasso", CSIR = "CSIR", `CSIR-WLS` = "CSIR-WLS")[cv$method],
                     `C in sample` = round(cv$c_insample, 3), `IBS in sample` = round(cv$ibs_insample, 3),
                     `C 10-fold CV` = sprintf("%.3f (%.3f)", cv$c_index, cv$c_sd),
                     `IBS 10-fold CV` = sprintf("%.3f (%.3f)", cv$ibs, cv$ibs_sd), check.names = FALSE)
-print(tab11); write_csv(tab11, "table11_pbc")
+print(tab11); write_csv(tab11, "table9_pbc")
 
-## Figure 3: standardised projections on the two directions (CSIR in red, CSIR-WLS in blue)
-plot_fig3 <- function() {
+## Figure (not in the paper): standardised projections on the two directions (CSIR in red, CSIR-WLS in blue)
+plot_pbc_projections <- function() {
   Z <- lapply(full, function(B) apply(X %*% B, 2, function(v) as.vector(scale(v))))
   yl <- range(unlist(Z))
   op <- par(mfrow = c(2, K), mar = c(4, 4, 3, 1)); on.exit(par(op))
@@ -100,5 +101,5 @@ plot_fig3 <- function() {
     legend("bottomright", c("death", "censored"), pch = c(16, 3), col = col, bty = "n", cex = 0.85)
   }
 }
-grDevices::pdf(file.path(FIG, "figure3_pbc_projections.pdf"), width = 9, height = 7); plot_fig3(); grDevices::dev.off()
-grDevices::png(file.path(FIG, "figure3_pbc_projections.png"), width = 9, height = 7, units = "in", res = 200); plot_fig3(); grDevices::dev.off()
+grDevices::pdf(file.path(FIG, "pbc_projections.pdf"), width = 9, height = 7); plot_pbc_projections(); grDevices::dev.off()
+grDevices::png(file.path(FIG, "pbc_projections.png"), width = 9, height = 7, units = "in", res = 200); plot_pbc_projections(); grDevices::dev.off()

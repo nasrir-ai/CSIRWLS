@@ -1,5 +1,5 @@
 ## =============================================================================
-## Section 6.3 -- TRANSBIG breast cancer data: Table 12, the in-sample C-index
+## Section 6.2 -- TRANSBIG breast cancer data: Table 10, the in-sample C-index
 ## as a function of the number of retained probes, and the bootstrap stability
 ## (Jaccard) of the CWLS and CSIS selections.
 ##
@@ -11,7 +11,7 @@
 ## Missing clinical values (if any) are replaced by the median; the script
 ## prints how many.
 ##
-##  * Table 12: 10-fold CV (20 fold assignments, 2 for the Cox-lasso),
+##  * Table 10: 10-fold CV (20 fold assignments, 2 for the Cox-lasso),
 ##    screening and standardisation inside every training fold (cv_survival,
 ##    standardise = TRUE); in-sample C-index and log-rank statistic of three
 ##    risk groups (33rd / 67th percentiles, 2 df) on the full standardised
@@ -57,7 +57,7 @@ cat(sprintf("TRANSBIG: n = %d, p = %d, events = %d (%.1f %%)\n", n, p, sum(delta
 Xs <- scale(X)
 csis_keep <- as.integer(n / log(n))
 
-## ------------------------------------------------------------ Table 12
+## ------------------------------------------------------------ Table 10
 pipes <- c(`CWLS -> CSIR (CSIR-WLS)` = "CSIR-WLS", `CWLS -> Cox` = "CWLS+Cox",
            `CSIS -> Cox` = "CSIS+Cox", `Cox-lasso` = "Cox-lasso")
 if (Sys.getenv("CSIRWLS_TRANSBIG_LASSO", "1") == "0") pipes <- pipes[pipes != "Cox-lasso"]   # quick tests
@@ -75,7 +75,7 @@ tab12 <- data.frame(Pipeline = names(pipes),
                     `C-index in sample` = ifelse(is.na(ins$c_in), "--", sprintf("%.3f", ins$c_in)),
                     `log-rank chi2` = ifelse(is.na(ins$chi2), "--", sprintf("%.1f (p = %.2g)", ins$chi2, ins$p_lr)),
                     `|A|` = round(cv$n_selected), check.names = FALSE)
-print(tab12); write_csv(tab12, "table12_transbig")
+print(tab12); write_csv(tab12, "table10_transbig")
 
 ## ---------------------------------- CWLS -> CSIR with G_c, 100 and 300 probes
 nk <- list(`G_c` = NULL, `100` = 100L, `300` = 300L)

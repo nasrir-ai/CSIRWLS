@@ -1,4 +1,4 @@
-## Table 6 (Section 5.7): full-sample, split-sample and cross-fitted CSIR-WLS.
+## Table 5 (Section 5.6): full-sample, split-sample and cross-fitted CSIR-WLS.
 ## DGP 5.1, Setting (1), n = 500, 25 % censoring, N = 300 / 200 / 100.
 ## Split: CWLS ranking and G_c on the first n/2 observations, CSIR on the other
 ## n/2. Cross-fitted (Remark 4.3): the two split estimators with the roles of the

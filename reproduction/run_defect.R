@@ -1,4 +1,4 @@
-## Table S20: population linearity defect (28) of the non-elliptical designs and
+## Table S14: population linearity defect (25) of the non-elliptical designs and
 ## its effect on the population ranking (Proposition 4.3).
 ## DGP 5.1 (log y0 = beta'x + eps), AR(1) rho = 0.5, H = 5 slices of y0 at its
 ## population quantiles, p in {80, 300, 1500}.
@@ -18,7 +18,7 @@
 ## beta: the five active coefficients are drawn once from U(0.5, 1.5) with a
 ## fixed seed (the same vector for the three dimensions); another vector can be
 ## given with CSIRWLS_S20_BETA="b1,b2,b3,b4,b5".
-## The defect (28) is computed for z = Sigma^{-1/2} x, Sigma the covariance of
+## The defect (25) is computed for z = Sigma^{-1/2} x, Sigma the covariance of
 ## the design (the convention of (C.1) and Proposition 4.1).
 ## CSIRWLS_S20_WHITEN = "Sigma" (default), "Srho" (whiten with the AR(1)
 ## reference covariance) or "I" (no whitening) changes the scale.

@@ -1,4 +1,4 @@
-## Tables S16 (screening) and S17 (EDR estimation): average CPU time in seconds,
+## Tables S10 (screening) and S11 (EDR estimation): average CPU time in seconds,
 ## DGP 5.3, Setting (1), n = 500, N = 100, p in {80, 1500}, 15/25/40 %.
 ## Run SEQUENTIALLY (one core) so that the timings are not distorted. SIR is
 ## timed at p = 1500 too (with the ridge of sir()), CSIR and Cox only at p = 80.
